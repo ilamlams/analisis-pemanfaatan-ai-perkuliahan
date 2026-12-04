@@ -15,8 +15,8 @@ Universitas Sultan Ageng Tirtayasa (2026)
 * OBIT TERTIA GANTARI – 3337260037
 
 ### Isi Repositori
-1. `Kuesioner_Pemanfaatan_AI.pdf` — Dokumen instrumen survei penelitian.
-2. `Efektivitas Penggunaan Gemini AI sebagai Media Belajar Mandiri Mahasiswa Teknik   (Responses) - Form Responses 1.csv` — Data mentah hasil survei daring.
-3. `dataset_bersih_numerik.csv` — Data responden valid ($n = 56$) hasil konversi skala Likert ke numerik.
-4. `analisis_gemini_untirta.Rmd` & `analisis_gemini_untirta.html` — Kode program R dan laporan hasil olah data statistik.
-5. `Gambar1_Aktual_vs_Prediksi.png` & `Gambar2_Koefisien_Regresi.png` — Visualisasi hasil pemodelan regresi linear berganda.
+1. `Kuisioner_Pemanfaatan-AI.pdf` — Dokumen instrumen survei penelitian.
+2. `[nama file CSV kalian].csv` — Data hasil survei daring (62 responden, 61 valid dianalisis).
+3. `analisis_kepuasan_ai.Rmd` & `analisis_kepuasan_ai.html` — Kode program R dan laporan hasil olah data statistik.
+4. `analisis_kepuasan_ai.pdf` — Laporan hasil analisis versi PDF.
+5. `grafik_kepuasan.png` — Visualisasi hubungan akurasi, kemudahan, dan kecepatan terhadap kepuasan.
