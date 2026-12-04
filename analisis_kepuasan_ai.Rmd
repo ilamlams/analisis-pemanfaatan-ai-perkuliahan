@@ -1,7 +1,7 @@
 ---
 title: "Pemanfaatan AI sebagai teknologi pendukung kegiatan perkuliahan."
 subtitle: "Project Based Learning - Statistika"
-author: "Kelompok 4 (isi di sini)"
+author: "Kelompok 4"
 date: "`r format(Sys.Date(), '%d %B %Y')`"
 output:
   html_document:
@@ -30,8 +30,12 @@ Seluruh variabel diukur dengan skala Likert 1-5 (3 = normal, 4 = positif, 5 = sa
 # Data dan Pembersihan
 
 ```{r data}
-# CSV harus berada di folder yang sama dengan file .Rmd ini
-df <- read.csv("Formulir_tanpa_judul.csv", na.strings = c("", "NA"),
+# CSV harus berada di folder yang sama dengan file .Rmd ini.
+# Nama file apa pun boleh: kode otomatis memakai file .csv di folder ini.
+file_csv <- list.files(pattern = "\\.csv$", ignore.case = TRUE)
+stopifnot("Tidak ada file .csv di folder ini" = length(file_csv) >= 1)
+file_csv <- file_csv[1]
+df <- read.csv(file_csv, na.strings = c("", "NA"),
                check.names = FALSE, encoding = "UTF-8")
 colnames(df) <- c("ts", "pernah", "prodi", "ai", "akurasi", "mudah", "cepat", "puas")
 
@@ -166,15 +170,20 @@ Uji Kruskal-Wallis: $\chi^2$(`r kw$parameter`) = `r round(kw$statistic, 3)`, *p*
 
 ## Grafik
 
-```{r grafik1, fig.width=10, fig.height=3.6, fig.cap="Gambar 1. Rata-rata kepuasan menurut skor akurasi, kemudahan, dan kecepatan"}
-par(mfrow = c(1, 3), mar = c(4.5, 4.5, 2, 1))
+```{r grafik1, fig.width=10, fig.height=7, fig.cap="Gambar 1. Rata-rata kepuasan menurut skor akurasi, kemudahan, kecepatan, dan sebaran kepuasan"}
+par(mfrow = c(2, 2), mar = c(4.5, 4.5, 2, 1))
 judul <- c(X1 = "Akurasi", X2 = "Kemudahan", X3 = "Kecepatan")
 for (v in c("X1", "X2", "X3")) {
-  rata <- tapply(df$Y, df[[v]], mean)
-  barplot(rata, ylim = c(0, 5), col = "#0B2C6B",
-          xlab = paste(judul[v], "(skor 1-5)"),
-          ylab = ifelse(v == "X1", "Rata-rata kepuasan (skor 1-5)", ""))
+  f <- factor(df[[v]], levels = 1:5)
+  rata <- tapply(df$Y, f, mean)
+  tinggi <- ifelse(is.na(rata), 0, rata)
+  b <- barplot(tinggi, ylim = c(0, 5.5), col = "#0B2C6B", names.arg = 1:5,
+               xlab = paste(judul[v], "(skor 1-5)"),
+               ylab = "Rata-rata kepuasan (skor 1-5)")
+  text(b, tinggi, labels = paste0("n=", table(f)), pos = 3, cex = 0.8)
 }
+barplot(table(factor(df$Y, levels = 1:5)), col = "#7B2D3A",
+        xlab = "Kepuasan (Y, skor 1-5)", ylab = "Jumlah responden")
 ```
 
 ```{r grafik2, fig.width=5, fig.height=4.5, fig.cap="Gambar 2. Nilai aktual dan prediksi model"}
@@ -186,20 +195,32 @@ abline(0, 1, col = "#7B2D3A", lwd = 2)
 
 ```{r simpan-gambar, include=FALSE}
 # Simpan gambar 300 dpi terpisah untuk poster
-png("grafik_kepuasan.png", width = 3600, height = 1300, res = 300)
-par(mfrow = c(1, 3), mar = c(4.5, 4.5, 2, 1))
+png("grafik_kepuasan.png", width = 3000, height = 2100, res = 300)
+par(mfrow = c(2, 2), mar = c(4.5, 4.5, 2, 1))
+judul <- c(X1 = "Akurasi", X2 = "Kemudahan", X3 = "Kecepatan")
 for (v in c("X1", "X2", "X3")) {
-  rata <- tapply(df$Y, df[[v]], mean)
-  barplot(rata, ylim = c(0, 5), col = "#0B2C6B", xlab = paste(judul[v], "(skor 1-5)"),
-          ylab = ifelse(v == "X1", "Rata-rata kepuasan (skor 1-5)", ""))
+  f <- factor(df[[v]], levels = 1:5)
+  rata <- tapply(df$Y, f, mean)
+  tinggi <- ifelse(is.na(rata), 0, rata)
+  b <- barplot(tinggi, ylim = c(0, 5.5), col = "#0B2C6B", names.arg = 1:5,
+               xlab = paste(judul[v], "(skor 1-5)"),
+               ylab = "Rata-rata kepuasan (skor 1-5)")
+  text(b, tinggi, labels = paste0("n=", table(f)), pos = 3, cex = 0.8)
 }
+barplot(table(factor(df$Y, levels = 1:5)), col = "#7B2D3A",
+        xlab = "Kepuasan (Y, skor 1-5)", ylab = "Jumlah responden")
 dev.off()
 ```
 
 # Kesimpulan
 
-Isi dengan kesimpulan kelompok berdasarkan hasil di atas: temuan, makna, rekomendasi,
-dan batas (limitasi) penelitian.
+**Temuan.** Akurasi, kemudahan, dan kecepatan AI secara bersama-sama berpengaruh signifikan terhadap kepuasan mahasiswa Fakultas Teknik, *F*(3, 57) = 12,57; *p* < 0,001; *R*² = 0,398. Secara parsial, hanya akurasi yang berpengaruh signifikan (*B* = 0,37; *p* = 0,002), sedangkan kemudahan (*B* = 0,13; *p* = 0,189) dan kecepatan (*B* = 0,18; *p* = 0,094) tidak signifikan pada taraf 5%.
+
+**Makna.** Karena tiap kenaikan satu skor akurasi diikuti kenaikan kepuasan sebesar 0,37 skor, akurasi jawaban merupakan faktor yang paling menentukan kepuasan. Kemudahan dan kecepatan memang berkorelasi positif dengan kepuasan jika dilihat sendiri-sendiri, namun pengaruhnya tidak lagi terbukti setelah akurasi diperhitungkan, sehingga keduanya tampak sudah dianggap memadai oleh sebagian besar responden. Nilai *R*² sebesar 0,398 berarti ketiga faktor menjelaskan sekitar 39,8% variasi kepuasan, sedangkan 60,2% sisanya dipengaruhi faktor lain yang tidak diteliti.
+
+**Rekomendasi.** Sehingga, pengembang dan penyedia layanan AI sebaiknya memprioritaskan peningkatan akurasi jawaban dibandingkan kecepatan atau kemudahan penggunaan. Mahasiswa disarankan tetap memverifikasi jawaban AI dengan sumber lain, terutama untuk materi teknik yang menuntut ketepatan. Penelitian selanjutnya dapat menambahkan variabel lain, seperti frekuensi penggunaan, jenis tugas, atau kepercayaan terhadap AI.
+
+**Batas penelitian.** Namun, hasil ini perlu ditafsirkan dengan hati-hati. Pertama, 50 dari 61 responden berasal dari Informatika sehingga hasilnya belum mewakili seluruh program studi di Fakultas Teknik. Kedua, kepuasan hanya bernilai 3 sampai 5 (tidak ada responden yang tidak puas), sehingga variasinya sempit, dan skor akurasi 2 hanya dipilih satu responden. Ketiga, setiap variabel diukur dengan satu butir pertanyaan dan data Likert diperlakukan sebagai data interval. Keempat, data berasal dari kuesioner mandiri dengan pengambilan sampel yang tidak acak. Terakhir, analisis ini hanya menunjukkan asosiasi, bukan hubungan sebab-akibat.
 
 # Informasi Sesi
 
