@@ -1,4 +1,4 @@
-# analisis-pemanfaatan ai-perkuliahan
+# analisis-pemanfaatan-ai-perkuliahan
 Material analisis proyek akhir Statistika (Prodi Informatika, FT UNTIRTA 2026)
 
 # Analisis Pemanfaatan Teknologi AI Sebagai Pendukung Perkuliahan
