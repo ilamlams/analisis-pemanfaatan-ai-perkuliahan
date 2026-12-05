@@ -118,20 +118,29 @@ kable(kor, caption = "Tabel 5. Korelasi Spearman terhadap kepuasan")
 model <- lm(Y ~ X1 + X2 + X3, data = df)
 sm <- summary(model)
 
-tab <- as.data.frame(round(sm$coefficients, 3))
-tab[["Pr(>|t|)"]] <- ifelse(sm$coefficients[, 4] < 0.001, "< 0,001",
-                            format(round(sm$coefficients[, 4], 3)))
+fmt <- function(x, d = 2) format(round(x, d), nsmall = d, decimal.mark = ",")
+pv <- sm$coefficients[, 4]
+bintang <- ifelse(pv < 0.001, "***", ifelse(pv < 0.01, "**", ifelse(pv < 0.05, "*", "")))
+tab <- data.frame(
+  B  = fmt(sm$coefficients[, 1]),
+  SE = fmt(sm$coefficients[, 2]),
+  t  = fmt(sm$coefficients[, 3]),
+  p  = paste0(ifelse(pv < 0.001, "< 0,001", fmt(pv, 3)), bintang)
+)
 rownames(tab) <- c("Konstanta", "Akurasi (X1)", "Kemudahan (X2)", "Kecepatan (X3)")
-colnames(tab) <- c("B", "SE", "t", "p")
-kable(tab, caption = "Tabel 6. Hasil regresi linear berganda terhadap kepuasan")
+kable(tab, align = "rrrr", caption = "Tabel 6. Hasil regresi linear berganda terhadap kepuasan (n = 61)")
 
 f <- sm$fstatistic
 p_f <- pf(f[1], f[2], f[3], lower.tail = FALSE)
 ```
 
+*Catatan.* Variabel dependen: kepuasan (skor 1-5). *R*² = `r fmt(sm$r.squared, 3)`; *R*² adj. = `r fmt(sm$adj.r.squared, 3)`; *F*(`r f[2]`, `r f[3]`) = `r fmt(f[1], 1)`, *p* `r ifelse(p_f < 0.001, "< 0,001", paste("=", fmt(p_f, 3)))`. \*p < 0,05; \*\*p < 0,01; \*\*\*p < 0,001.
+
 Model signifikan secara simultan, *F*(`r f[2]`, `r f[3]`) = `r round(f[1], 2)`;
 *p* `r ifelse(p_f < 0.001, "< 0,001", paste("=", round(p_f, 3)))`;
 *R*² = `r round(sm$r.squared, 3)`; *R*² adj. = `r round(sm$adj.r.squared, 3)`.
+
+Akurasi berpengaruh positif terhadap kepuasan (*B* = 0,37; *SE* = 0,12; *t*(57) = 3,18; *p* = 0,002), sedangkan kemudahan (*B* = 0,13; *SE* = 0,10; *t*(57) = 1,33; *p* = 0,189) dan kecepatan (*B* = 0,18; *SE* = 0,11; *t*(57) = 1,70; *p* = 0,094) tidak signifikan. Tabel 6 merangkum hasil tersebut.
 
 ```{r ci}
 kable(round(confint(model), 3), caption = "Selang kepercayaan 95% koefisien")
@@ -155,6 +164,44 @@ kable(asumsi, caption = "Tabel 7. Uji asumsi klasik")
 kable(data.frame(Variabel = c("X1", "X2", "X3"), VIF = round(vif(model), 2)),
       row.names = FALSE, caption = "Tabel 8. Multikolinearitas (VIF)")
 ```
+## Kualitas Data (Outlier)
+
+```{r outlier}
+sr <- rstandard(model)
+cd <- cooks.distance(model)
+n_out <- sum(abs(sr) > 3)
+n_cook <- sum(cd > 4 / nrow(df))
+```
+
+Pemeriksaan residual terstandar menemukan **`r n_out`** pengamatan dengan |nilai| > 3 (outlier),
+dan **`r n_cook`** pengamatan dengan jarak Cook > 4/*n* (berpengaruh). Karena seluruh data berupa
+skala Likert 1-5, tidak ada nilai yang di luar rentang, sehingga tidak ada data yang dibuang.
+
+## Uji Autokorelasi Tambahan (Breusch-Godfrey)
+
+```{r bg}
+bg <- bgtest(model, order = 1)
+```
+
+Uji Breusch-Godfrey: $\chi^2$(`r bg$parameter`) = `r fmt(bg$statistic, 3)`, *p* = `r fmt(bg$p.value, 3)`.
+
+## Evaluasi Model pada Data Uji
+
+```{r evaluasi}
+set.seed(123)
+idx <- sample(seq_len(nrow(df)), size = round(0.8 * nrow(df)))
+latih <- df[idx, ]
+uji <- df[-idx, ]
+
+m_latih <- lm(Y ~ X1 + X2 + X3, data = latih)
+pred <- predict(m_latih, newdata = uji)
+rmse <- sqrt(mean((uji$Y - pred)^2))
+mae <- mean(abs(uji$Y - pred))
+```
+
+Data dibagi menjadi data latih (*n* = `r nrow(latih)`) dan data uji (*n* = `r nrow(uji)`).
+Pada data uji, RMSE = `r fmt(rmse, 2)` skor dan MAE = `r fmt(mae, 2)` skor (skala 1-5).
+Karena data uji hanya berjumlah `r nrow(uji)`, nilai ini bersifat indikatif.
 
 ## Perbandingan Kepuasan antar Jenis AI
 
@@ -217,6 +264,8 @@ dev.off()
 **Temuan.** Akurasi, kemudahan, dan kecepatan AI secara bersama-sama berpengaruh signifikan terhadap kepuasan mahasiswa Fakultas Teknik, *F*(3, 57) = 12,57; *p* < 0,001; *R*² = 0,398. Secara parsial, hanya akurasi yang berpengaruh signifikan (*B* = 0,37; *p* = 0,002), sedangkan kemudahan (*B* = 0,13; *p* = 0,189) dan kecepatan (*B* = 0,18; *p* = 0,094) tidak signifikan pada taraf 5%.
 
 **Makna.** Karena tiap kenaikan satu skor akurasi diikuti kenaikan kepuasan sebesar 0,37 skor, akurasi jawaban merupakan faktor yang paling menentukan kepuasan. Kemudahan dan kecepatan memang berkorelasi positif dengan kepuasan jika dilihat sendiri-sendiri, namun pengaruhnya tidak lagi terbukti setelah akurasi diperhitungkan, sehingga keduanya tampak sudah dianggap memadai oleh sebagian besar responden. Nilai *R*² sebesar 0,398 berarti ketiga faktor menjelaskan sekitar 39,8% variasi kepuasan, sedangkan 60,2% sisanya dipengaruhi faktor lain yang tidak diteliti.
+
+**Implikasi.** Berdasarkan model, responden dengan skor akurasi 5 diprediksi memiliki kepuasan sekitar 4,74, sedangkan pada skor akurasi 3 sekitar 4,01 (kemudahan dan kecepatan pada nilai rata-rata), sehingga selisihnya sekitar 0,73 skor.
 
 **Rekomendasi.** Sehingga, pengembang dan penyedia layanan AI sebaiknya memprioritaskan peningkatan akurasi jawaban dibandingkan kecepatan atau kemudahan penggunaan. Mahasiswa disarankan tetap memverifikasi jawaban AI dengan sumber lain, terutama untuk materi teknik yang menuntut ketepatan. Penelitian selanjutnya dapat menambahkan variabel lain, seperti frekuensi penggunaan, jenis tugas, atau kepercayaan terhadap AI.
 
