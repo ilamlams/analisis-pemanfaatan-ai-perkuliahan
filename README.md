@@ -16,7 +16,7 @@ Universitas Sultan Ageng Tirtayasa (2026)
 
 ### Isi Repositori
 1. `Kuisioner_Pemanfaatan-AI.pdf` — Dokumen instrumen survei penelitian.
-2. `[nama file CSV kalian].csv` — Data hasil survei daring (62 responden, 61 valid dianalisis).
+2. `Kuisioner_Penelitian-Pemanfaatan AI.csv` — Data hasil survei daring (62 responden, 61 valid dianalisis).
 3. `analisis_kepuasan_ai.Rmd` & `analisis_kepuasan_ai.html` — Kode program R dan laporan hasil olah data statistik.
 4. `analisis_kepuasan_ai.pdf` — Laporan hasil analisis versi PDF.
 5. `grafik_kepuasan.png` — Visualisasi hubungan akurasi, kemudahan, dan kecepatan terhadap kepuasan.
